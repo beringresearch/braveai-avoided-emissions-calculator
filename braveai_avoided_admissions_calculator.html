@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Brave AI Avoided Emissions Calculator</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0;
+  background: #F4F4F8;
+  color: #01012C;
+  font-family: 'Archivo', Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+h2.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap;
+}
+:root {
+  --b-navy: #01012C;
+  --b-magenta: #DB0EB7;
+  --b-blue: #3C5BFF;
+  --b-white: #FFFFFF;
+  --b-light: #F4F4F8;
+  --b-muted: rgba(1,1,44,0.78);
+  --b-border: rgba(1,1,44,0.12);
+  --b-green: #0F6E56;
+  --b-orange: #C45B1B;
+}
+.bw-outer {
+  max-width: 760px;
+  margin: 0 auto;
+  font-family: 'Archivo', Helvetica, Arial, sans-serif;
+  color: var(--b-navy);
+}
+.bw-header {
+  background: var(--b-navy);
+  padding: 20px 24px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 3px solid var(--b-magenta);
+}
+.bw-logo-text {
+  font-family: 'Barlow Condensed', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--b-white);
+  letter-spacing: 0.02em;
+}
+.bw-logo-text span { color: var(--b-magenta); }
+.bw-header-sub {
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.80);
+  margin-top: 0.1rem;
+}
+.bw-tabs {
+  display: flex;
+  background: var(--b-navy);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.bw-tab {
+  flex: 1;
+  padding: 14px 10px;
+  font-family: 'Archivo', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.66);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+}
+.bw-tab.active,
+.bw-tab:focus-visible,
+.bw-tab:hover {
+  color: var(--b-white);
+  border-bottom-color: var(--b-magenta);
+  outline: none;
+}
+.bw-body { padding: 24px; background: var(--b-light); }
+.bw-card {
+  background: var(--b-white);
+  border: 1px solid var(--b-border);
+  border-left: 4px solid var(--b-magenta);
+  border-radius: 8px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 2px rgba(1,1,44,0.04);
+}
+.bw-card:last-child { margin-bottom: 0; }
+.bw-section-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--b-magenta);
+  margin: 0 0 16px;
+}
+.bw-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.bw-slider-row:last-child { margin-bottom: 0; }
+.bw-label {
+  font-size: 1rem;
+  color: var(--b-muted);
+  min-width: 220px;
+  flex-shrink: 0;
+}
+.bw-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  min-width: 72px;
+  text-align: right;
+  color: var(--b-navy);
+}
+.bw-hint, .bw-note {
+  font-size: 0.95rem;
+  color: var(--b-muted);
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+.bw-note strong { color: var(--b-navy); }
+input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 6px;
+  background: linear-gradient(to right, var(--b-magenta) 0%, var(--b-magenta) var(--pct,50%), rgba(1,1,44,0.15) var(--pct,50%));
+  border-radius: 999px;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--b-magenta);
+  border: 3px solid var(--b-white);
+  box-shadow: 0 0 0 1px var(--b-magenta);
+  cursor: pointer;
+}
+input[type=range]::-moz-range-thumb {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--b-magenta);
+  border: 3px solid var(--b-white);
+  cursor: pointer;
+}
+select, .bw-checkbox-wrap {
+  flex: 1;
+  font-family: 'Archivo', sans-serif;
+  font-size: 1rem;
+  padding: 10px 12px;
+  border: 1px solid rgba(1,1,44,0.18);
+  border-radius: 8px;
+  background: var(--b-white);
+  color: var(--b-navy);
+  outline: none;
+}
+.bw-checkbox-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+input[type=checkbox] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--b-magenta);
+}
+.bw-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.bw-metric {
+  background: var(--b-navy);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+.bw-metric-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.65);
+  margin: 0 0 6px;
+}
+.bw-metric-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 600;
+  color: var(--b-white);
+  margin: 0;
+  line-height: 1;
+}
+.bw-metric-sub {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.75);
+  margin: 6px 0 0;
+}
+.bw-metric-accent { border-top: 3px solid var(--b-magenta); }
+.bw-metric-accent .bw-metric-val { color: var(--b-magenta); }
+.bw-bar-track {
+  height: 10px;
+  background: rgba(1,1,44,0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.bw-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--b-magenta), var(--b-blue));
+  transition: width 0.4s ease;
+}
+.bw-cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(1,1,44,0.08);
+}
+.bw-cost-row:last-child { border-bottom: none; font-weight: 700; }
+.bw-cost-label { color: var(--b-muted); font-size: 1rem; }
+.bw-cost-val { font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 600; text-align:right; }
+.bw-context-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(1,1,44,0.08);
+}
+.bw-context-item:last-child { border-bottom: none; }
+.bw-context-icon { font-size: 1.25rem; width: 30px; flex-shrink: 0; margin-top: 2px; }
+.bw-context-text { font-size: 1rem; color: var(--b-muted); line-height: 1.7; }
+.bw-context-text strong { color: var(--b-navy); font-weight: 700; }
+.bw-ratio-big {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 4rem;
+  font-weight: 700;
+  color: var(--b-magenta);
+  line-height: 1;
+  margin: 0;
+}
+.bw-ratio-sub { font-size: 1rem; color: var(--b-muted); margin: 8px 0 0; line-height: 1.6; }
+.bw-breakdown-row { margin-bottom: 10px; }
+.bw-breakdown-labels { display: flex; justify-content: space-between; gap: 12px; font-size: 0.95rem; margin-bottom: 4px; }
+.bw-breakdown-key { color: var(--b-muted); }
+.bw-breakdown-kg { font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 600; color: var(--b-navy); }
+.bw-divider { border: none; border-top: 1px solid rgba(1,1,44,0.1); margin: 16px 0; }
+.bw-callout {
+  background: rgba(60,91,255,0.07);
+  border: 1px solid rgba(60,91,255,0.12);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.98rem;
+  color: var(--b-muted);
+}
+.bw-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: rgba(219,14,183,0.08);
+  color: var(--b-magenta);
+  margin-left: 8px;
+}
+@media (max-width: 720px) {
+  .bw-body, .bw-header { padding-left: 16px; padding-right: 16px; }
+  .bw-slider-row { flex-direction: column; align-items: stretch; }
+  .bw-label { min-width: 0; }
+  .bw-val { text-align: left; }
+  .bw-metrics { grid-template-columns: 1fr; }
+  .bw-cost-row, .bw-breakdown-labels { flex-direction: column; align-items: flex-start; }
+  .bw-ratio-big { font-size: 3rem; }
+}
+</style>
+</head>
+<body>
+<h2 class="sr-only">Brave AI avoided emissions interactive calculator</h2>
+
+<div class="bw-outer">
+  <div class="bw-header">
+    <div>
+      <div class="bw-logo-text">BRAVE<span> AI</span></div>
+      <div class="bw-header-sub">Avoided Emissions Calculator</div>
+    </div>
+  </div>
+
+  <div class="bw-tabs" role="tablist" aria-label="Calculator sections">
+    <button class="bw-tab active" role="tab" aria-selected="true" onclick="switchTab('inputs')">Inputs</button>
+    <button class="bw-tab" role="tab" aria-selected="false" onclick="switchTab('results')">Results</button>
+    <button class="bw-tab" role="tab" aria-selected="false" onclick="switchTab('context')">Context</button>
+    <button class="bw-tab" role="tab" aria-selected="false" onclick="switchTab('cost')">Cost-benefit</button>
+  </div>
+
+  <div class="bw-body">
+    <div id="tab-inputs">
+      <div class="bw-card">
+        <p class="bw-section-label">Deployment scale</p>
+
+        <div class="bw-slider-row">
+          <span class="bw-label">PCNs using Brave AI</span>
+          <input type="range" min="1" max="1250" step="1" value="2" id="sl-pcns" oninput="updateSlider(this);update();">
+          <span class="bw-val" id="out-pcns">2</span>
+        </div>
+
+        <div class="bw-slider-row">
+          <span class="bw-label">% interventions avoiding admission</span>
+          <input type="range" min="5" max="60" step="1" value="15" id="sl-rate" oninput="updateSlider(this);update();">
+          <span class="bw-val" id="out-rate">15%</span>
+        </div>
+
+        <div class="bw-slider-row">
+          <span class="bw-label">Operational profile</span>
+          <select id="sl-profile" onchange="update()">
+            <option value="lean" selected>Lean profile — 320 interventions / year / PCN</option>
+            <option value="intensive">Higher-intensity profile — 550 interventions / year / PCN</option>
+          </select>
+        </div>
+
+        <p class="bw-hint" id="hint-incurred"></p>
+      </div>
+
+      <div class="bw-card">
+        <p class="bw-section-label">Admission scenario</p>
+
+        <div class="bw-slider-row">
+          <span class="bw-label">Patient frailty level</span>
+          <select id="sl-scenario" onchange="update()">
+            <option value="mild">Mild frailty</option>
+            <option value="moderate" selected>Moderate frailty</option>
+            <option value="severe">Severe frailty</option>
+          </select>
+        </div>
+
+        <div class="bw-slider-row">
+          <span class="bw-label">Include critical care emissions</span>
+          <div class="bw-checkbox-wrap">
+            <input type="checkbox" id="sl-critical" onchange="update()">
+            <label for="sl-critical">Add critical care as a separate component</label>
+          </div>
+        </div>
+
+        <div class="bw-callout">
+          Critical care is <strong>off by default</strong>. This avoids likely double counting where ICU/critical care may already sit inside the average admission pathway. Turn it on only as a sensitivity scenario.
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-results" style="display:none;">
+      <div class="bw-metrics">
+        <div class="bw-metric bw-metric-accent">
+          <p class="bw-metric-label">Avoided per admission</p>
+          <p class="bw-metric-val" id="r-per-adm">-</p>
+          <p class="bw-metric-sub">kg CO2e</p>
+        </div>
+        <div class="bw-metric">
+          <p class="bw-metric-label">Incurred per intervention</p>
+          <p class="bw-metric-val" id="r-per-int">-</p>
+          <p class="bw-metric-sub">kg CO2e</p>
+        </div>
+        <div class="bw-metric bw-metric-accent">
+          <p class="bw-metric-label">Annual avoided (all PCNs)</p>
+          <p class="bw-metric-val" id="r-total-avoid">-</p>
+          <p class="bw-metric-sub">tonnes CO2e / year</p>
+        </div>
+        <div class="bw-metric">
+          <p class="bw-metric-label">Annual incurred (all PCNs)</p>
+          <p class="bw-metric-val" id="r-total-incur">-</p>
+          <p class="bw-metric-sub">tonnes CO2e / year</p>
+        </div>
+      </div>
+
+      <div class="bw-card">
+        <p class="bw-section-label">Net balance</p>
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:1rem;margin-bottom:6px;">
+          <span class="bw-cost-label">Avoided versus incurred</span>
+          <span id="r-bar-label" style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:600;color:var(--b-magenta);"></span>
+        </div>
+        <div class="bw-bar-track"><div class="bw-bar-fill" id="r-bar" style="width:0%;"></div></div>
+        <p class="bw-note">GHG payback is reached after <strong id="r-payback" style="color:var(--b-navy);">-</strong>.</p>
+
+        <hr class="bw-divider">
+        <p class="bw-section-label">Emission breakdown per avoided admission</p>
+        <div id="breakdown-bars"></div>
+      </div>
+    </div>
+
+    <div id="tab-context" style="display:none;">
+      <div class="bw-card">
+        <p class="bw-section-label">What the annual savings are equivalent to</p>
+        <div id="context-list"></div>
+      </div>
+    </div>
+
+    <div id="tab-cost" style="display:none;">
+      <div class="bw-card">
+        <p class="bw-section-label">Carbon price</p>
+        <div class="bw-slider-row">
+          <span class="bw-label">Per tonne CO2e</span>
+          <input type="range" min="10" max="300" step="5" value="50" id="sl-cprice" oninput="updateSlider(this);update();">
+          <span class="bw-val" id="out-cprice">50</span>
+        </div>
+        <p class="bw-note">Use this for scenario testing only. It does not change the physical emissions calculation.</p>
+      </div>
+
+      <div class="bw-card">
+        <p class="bw-section-label">Annual carbon cost-benefit</p>
+        <div class="bw-cost-row"><span class="bw-cost-label">Carbon value of avoided emissions</span><span class="bw-cost-val" id="cb-avoided" style="color:var(--b-green);"></span></div>
+        <div class="bw-cost-row"><span class="bw-cost-label">Carbon cost of incurred emissions</span><span class="bw-cost-val" id="cb-incurred" style="color:var(--b-magenta);"></span></div>
+        <div class="bw-cost-row"><span class="bw-cost-label">Net carbon value</span><span class="bw-cost-val" id="cb-net"></span></div>
+      </div>
+
+      <div class="bw-card">
+        <p class="bw-section-label">Carbon return on investment</p>
+        <p class="bw-ratio-big" id="cb-ratio">-</p>
+        <p class="bw-ratio-sub" id="cb-ratio-label"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var SCENARIOS = {
+  mild: {
+    name: "Mild frailty",
+    bedDays: 6.3,
+    diagnostics: 1.0,
+    ambulance: 8.5,
+    ed: 13.8,
+    procedures: 57.0,
+    inpatient: 238.77,
+    criticalCare: 0.0
+  },
+  moderate: {
+    name: "Moderate frailty",
+    bedDays: 12.6,
+    diagnostics: 9.0,
+    ambulance: 17.0,
+    ed: 13.8,
+    procedures: 57.0,
+    inpatient: 477.54,
+    criticalCare: 456.45
+  },
+  severe: {
+    name: "Severe frailty",
+    bedDays: 25.2,
+    diagnostics: 25.0,
+    ambulance: 34.0,
+    ed: 13.8,
+    procedures: 57.0,
+    inpatient: 955.08,
+    criticalCare: 912.90
+  }
+};
+
+var PROFILES = {
+  lean:      { label: "Lean profile", visits: 320, transport: 3.345, hostingYr: 220 },
+  intensive: { label: "Higher-intensity profile", visits: 550, transport: 3.345, hostingYr: 220 }
+};
+
+var CORPORATE = 14200; // kg CO2e / year total
+
+function getVals() {
+  return {
+    pcns: parseInt(document.getElementById('sl-pcns').value, 10),
+    rate: parseInt(document.getElementById('sl-rate').value, 10) / 100,
+    profile: document.getElementById('sl-profile').value,
+    scen: document.getElementById('sl-scenario').value,
+    includeCritical: document.getElementById('sl-critical').checked,
+    cprice: parseInt(document.getElementById('sl-cprice').value, 10)
+  };
+}
+
+function pathwayEmission(sc, includeCritical) {
+  return sc.inpatient + sc.procedures + sc.ed + sc.diagnostics + sc.ambulance + (includeCritical ? sc.criticalCare : 0);
+}
+
+function calc(v) {
+  var sc = SCENARIOS[v.scen];
+  var profile = PROFILES[v.profile];
+  var visits = profile.visits;
+
+  var hostPerVisit = profile.hostingYr / visits;
+  var corpPerVisit = CORPORATE / (v.pcns * visits);
+  var incurPerInt = profile.transport + hostPerVisit + corpPerVisit;
+
+  var emissionPerAdmission = pathwayEmission(sc, v.includeCritical);
+  var totalInterventions = v.pcns * visits;
+  var totalAvoidedAdm = totalInterventions * v.rate;
+  var totalAvoidedTonnes = (totalAvoidedAdm * emissionPerAdmission) / 1000;
+  var totalIncurredTonnes = (totalInterventions * incurPerInt) / 1000;
+  var net = totalAvoidedTonnes - totalIncurredTonnes;
+  var ratio = totalIncurredTonnes > 0 ? totalAvoidedTonnes / totalIncurredTonnes : 0;
+  var paybackAdm = emissionPerAdmission > 0 ? totalIncurredTonnes / (emissionPerAdmission / 1000) : 0;
+
+  return {
+    sc: sc,
+    profile: profile,
+    visits: visits,
+    hostPerVisit: hostPerVisit,
+    corpPerVisit: corpPerVisit,
+    incurPerInt: incurPerInt,
+    emissionPerAdmission: emissionPerAdmission,
+    totalInterventions: totalInterventions,
+    totalAvoidedAdm: totalAvoidedAdm,
+    totalAvoidedTonnes: totalAvoidedTonnes,
+    totalIncurredTonnes: totalIncurredTonnes,
+    net: net,
+    ratio: ratio,
+    paybackAdm: paybackAdm
+  };
+}
+
+function fmt(n, dec) {
+  dec = dec === undefined ? 0 : dec;
+  return n.toLocaleString('en-GB', {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec
+  });
+}
+
+function fmtGBP(n) {
+  return 'GBP ' + fmt(Math.round(n));
+}
+
+function updateSlider(el) {
+  var min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+  el.style.setProperty('--pct', ((val - min) / (max - min) * 100).toFixed(1) + '%');
+}
+
+function update() {
+  var v = getVals();
+  var r = calc(v);
+
+  document.getElementById('out-pcns').textContent = fmt(v.pcns);
+  document.getElementById('out-rate').textContent = (v.rate * 100).toFixed(0) + '%';
+  document.getElementById('out-cprice').textContent = v.cprice;
+
+  document.getElementById('hint-incurred').textContent =
+    r.visits + ' interventions/year per PCN | ' +
+    r.incurPerInt.toFixed(2) + ' kg CO2e per intervention | ' +
+    'transport ' + r.profile.transport.toFixed(2) + ' kg + hosting ' + r.hostPerVisit.toFixed(2) + ' kg + corporate ' + r.corpPerVisit.toFixed(2) + ' kg';
+
+  document.getElementById('r-per-adm').textContent = fmt(r.emissionPerAdmission, 1);
+  document.getElementById('r-per-int').textContent = r.incurPerInt.toFixed(1);
+  document.getElementById('r-total-avoid').textContent = fmt(r.totalAvoidedTonnes, 1);
+  document.getElementById('r-total-incur').textContent = fmt(r.totalIncurredTonnes, 1);
+
+  var pct = Math.min(100, r.totalAvoidedTonnes / (r.totalAvoidedTonnes + r.totalIncurredTonnes + 0.001) * 100);
+  document.getElementById('r-bar').style.width = pct.toFixed(1) + '%';
+  document.getElementById('r-bar-label').textContent = fmt(r.net, 1) + ' t CO2e net';
+  document.getElementById('r-payback').textContent = fmt(r.paybackAdm, 1) + ' avoided admissions';
+
+  var breakdown = [
+    { label: 'Inpatient bed days', val: r.sc.inpatient, color: '#DB0EB7' },
+    { label: 'Procedures', val: r.sc.procedures, color: '#7F77DD' },
+    { label: 'ED visit', val: r.sc.ed, color: '#1D9E75' },
+    { label: 'Diagnostics', val: r.sc.diagnostics, color: '#BA7517' },
+    { label: 'Ambulance', val: r.sc.ambulance, color: '#3C5BFF' }
+  ];
+  if (v.includeCritical && r.sc.criticalCare > 0) {
+    breakdown.splice(1, 0, { label: 'Critical care', val: r.sc.criticalCare, color: '#4057D6' });
+  }
+
+  var maxVal = Math.max.apply(null, breakdown.map(function (c) { return c.val; }));
+  document.getElementById('breakdown-bars').innerHTML = breakdown.map(function (c) {
+    return '<div class="bw-breakdown-row">' +
+      '<div class="bw-breakdown-labels">' +
+        '<span class="bw-breakdown-key">' + c.label + '</span>' +
+        '<span class="bw-breakdown-kg">' + fmt(c.val, 2) + ' kg</span>' +
+      '</div>' +
+      '<div class="bw-bar-track"><div style="height:100%;border-radius:999px;background:' + c.color + ';width:' + (c.val / maxVal * 100).toFixed(1) + '%;"></div></div>' +
+    '</div>';
+  }).join('');
+
+  var cbAvoided = r.totalAvoidedTonnes * v.cprice;
+  var cbIncurred = r.totalIncurredTonnes * v.cprice;
+  var cbNet = cbAvoided - cbIncurred;
+  document.getElementById('cb-avoided').textContent = fmtGBP(cbAvoided);
+  document.getElementById('cb-incurred').textContent = '-' + fmtGBP(cbIncurred);
+  document.getElementById('cb-net').textContent = (cbNet >= 0 ? '+' : '') + fmtGBP(cbNet);
+  document.getElementById('cb-net').style.color = cbNet >= 0 ? 'var(--b-green)' : 'var(--b-orange)';
+  document.getElementById('cb-ratio').textContent = fmt(r.ratio, 1) + 'x';
+  document.getElementById('cb-ratio-label').textContent =
+    'For every 1 tonne of CO2e generated by Brave AI operations in this scenario, the model estimates ' +
+    fmt(r.ratio, 1) + ' tonnes of avoided emissions from prevented admissions.';
+
+  var avoidedTonnes = r.totalAvoidedTonnes;
+  var avoidedKg = avoidedTonnes * 1000;
+
+  var bulbKwhPerYear = 0.1 * 5 * 365; // 100W bulb for 5h/day = 182.5 kWh/year
+  var gridFactorKgPerKwh = 0.17;
+  var kgPerBulbYear = bulbKwhPerYear * gridFactorKgPerKwh; // 31.025 kg/year
+
+  var homesLightYear = avoidedKg / kgPerBulbYear;
+  var carKm = avoidedKg / 0.16725;
+  var flights = avoidedTonnes / 0.255;
+  var homesYear = avoidedTonnes / 2.7;
+  var treesYear = avoidedKg / 21.77;
+
+  document.getElementById('context-list').innerHTML = [
+    {
+      icon: '&#128161;',
+      text: '<strong>' + fmt(homesLightYear, 0) + ' homes</strong> could keep one 100W bulb on for 5 hours a day for a year'
+    },
+    {
+      icon: '&#128663;',
+      text: 'Equivalent to <strong>' + fmt(carKm, 0) + ' km</strong> of average UK car driving'
+    },
+    {
+      icon: '&#9992;&#65039;',
+      text: '<strong>' + fmt(flights, 0) + ' return flights</strong> London to New York avoided'
+    },
+    {
+      icon: '&#127968;',
+      text: 'About the annual whole-home carbon footprint of <strong>' + fmt(homesYear, 0) + ' UK households</strong>'
+    },
+    {
+      icon: '&#127795;',
+      text: 'Would require roughly <strong>' + fmt(treesYear, 0) + ' trees</strong> grown for a year to sequester the same amount'
+    }
+  ].map(function (c) {
+    return '<div class="bw-context-item"><span class="bw-context-icon">' + c.icon + '</span><span class="bw-context-text">' + c.text + '</span></div>';
+  }).join('');
+}
+
+function switchTab(name) {
+  ['inputs','results','context','cost'].forEach(function(t) {
+    document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
+  });
+  document.querySelectorAll('.bw-tab').forEach(function(b, i) {
+    var active = ['inputs','results','context','cost'][i] === name;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  update();
+}
+
+document.querySelectorAll('input[type=range]').forEach(function(el) { updateSlider(el); });
+update();
+</script>
+</body>
+</html>
